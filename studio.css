@@ -327,3 +327,14 @@ body .atelier.empty-room,body.vault-interior .gate-interior.unlocked.empty-room,
 }
 @media(prefers-reduced-motion:reduce){.edition.book .binding .leaf,.atelier *{transition:none!important;animation:none!important}}
 @media(min-width:0px){:root{--mw-desk:url(studio/desk.webp);--mw-travertine:url(studio/travertine.webp);}}@media(min-width:1100px){:root{--mw-desk:url(studio/desk-3840.webp);--mw-travertine:url(studio/travertine-3840.webp);}}@media(min-width:2560px){:root{--mw-desk:url(studio/desk-7680.webp);--mw-travertine:url(studio/travertine-7680.webp);}}@media(min-width:1500px) and (min-resolution:2dppx){:root{--mw-desk:url(studio/desk-7680.webp);--mw-travertine:url(studio/travertine-7680.webp)}}
+/* MW 08 — native pointers, anchored at the apex */
+@media (hover:hover) and (pointer:fine) and (forced-colors:none) {
+ html,body,body *:not(input,textarea,select,video,[contenteditable=true],[contenteditable=true] *) {
+  cursor:url("studio/mw-08-36.png") 6 4,auto;
+ }
+ body :is(a,button,[role=button],.edition,[data-project],[data-video],.door-scene,.camera-scene,.logo-stage,.gallery img,.studio-image,.hotspot,.material-study>img),
+ body :is(a,button,[role=button],.edition,[data-project],[data-video],.door-scene,.camera-scene,.logo-stage,.hotspot) * {
+  cursor:url("studio/mw-08-40.png") 7 4,pointer !important;
+ }
+ body button:disabled {cursor:not-allowed !important}
+}
