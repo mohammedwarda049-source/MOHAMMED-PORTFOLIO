@@ -245,3 +245,4 @@ body .atelier.empty-room,body.vault-interior .gate-interior.unlocked.empty-room,
 @media(max-width:740px){.book.opening .leaf:after{animation-duration:.42s}}
 .book .verso img{object-fit:contain}
 #exterior .studio-line:lang(ar){direction:rtl}
+@media(min-width:741px) and (max-width:800px){#exterior,#aiExterior,.atelier.gate-interior{scroll-margin-top:52px}.studio-line{font-size:8px}}
