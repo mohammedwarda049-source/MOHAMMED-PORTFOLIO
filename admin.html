@@ -1,5 +1,19 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><title>MW | Portfolio Admin</title><style>body{font:16px system-ui;background:#161817;color:#eee;margin:0}main{max-width:900px;margin:auto;padding:28px}section{background:#222624;border:1px solid #414641;border-radius:12px;padding:20px;margin:16px 0}label{display:block;margin:14px 0 5px}input,select,textarea,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #666;background:#303531;color:white;box-sizing:border-box}input:not([type=color]),select,textarea{width:100%}button{cursor:pointer;background:#536044;margin:8px 4px}button:disabled{opacity:.5}small{color:#bfc8bd}#images>div{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}img{width:120px;height:80px;object-fit:contain}#status{white-space:pre-wrap}a{color:#c4cca8}body{background:radial-gradient(ellipse at top,#10272e,#070d10 65%);color:#eef2f1;min-height:100vh}main{max-width:960px}section{background:#0d171b;border-color:#294047;border-radius:22px;box-shadow:0 18px 45px #0003}input,select,textarea{background:#142329;border-color:#38515a;border-radius:10px}button{background:#0f5d70;border-color:#1d7d93;border-radius:999px}button:hover:not(:disabled){background:#1d7d93}a{color:#9ed5e0}small{color:#a5b9be}h1{letter-spacing:.04em}input:focus,textarea:focus,select:focus{outline:2px solid #1d7d93;outline-offset:2px}.back-link{display:inline-flex;padding:10px 16px;border:1px solid #38515a;border-radius:999px;text-decoration:none} @media(max-width:600px){main{padding:14px}section{padding:15px}}
-</style><main><a class="back-link" href="./">← MW Portfolio · العودة للمعرض</a><h1>MW — Portfolio Admin</h1><p>إدارة مشاريع المعرض · GitHub Pages</p><section><h2>الاتصال الآمن</h2><p>استخدم رمز GitHub محدود الصلاحيات لهذا المستودع فقط (Contents: Read and write). لا يتم تخزين الرمز أو إرساله إلى أي جهة سوى GitHub API. لا تشاركه مع أحد.</p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">إنشاء رمز GitHub</a><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px;border:1px solid #38515a;border-radius:6px;text-decoration:none">Manage Access Token · إدارة المفاتيح ↗</a></div><label>Access token</label><input id="token" type="password" autocomplete="off"><button id="connect">Connect</button><button id="disconnect">Disconnect</button><div id="connection"></div></section><section><h2>إضافة مشروع</h2><label>اسم المشروع</label><input id="title" maxlength="100"><label>القسم</label><select id="category"><option value="aiExterior">AI Exterior</option><option value="vrayExterior">V-Ray Exterior</option><option value="interior-ai">AI Interior</option><option value="interior-vray">V-Ray Interior</option></select><label>سنة المشروع</label><input id="year" type="number" min="1900" max="2100" value="2026"><label>نوع المشروع</label><input id="type" placeholder="Mosque / Residential Villa / Interior Space" maxlength="80"><label>وصف مختصر</label><textarea id="description" maxlength="600"></textarea><label>الصور الأصلية (JPEG / PNG / WebP، حتى 20 MB للصورة)</label><input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>الصورة الأولى هي الغلاف. استخدم الأسهم لترتيب الصور.</small><div id="images"></div><label>الخامات (كل سطر: الاسم | اللون HEX | الوصف | X | Y؛ الإحداثيات بالنسبة المئوية على الغلاف)</label><textarea id="materials" rows="5" placeholder="Ivory Stone | #e4dfd4 | Façade cladding | 50 | 60"></textarea><button id="preview">Preview</button><button id="publish" disabled>Publish to GitHub</button><div id="status" role="status"></div></section><section><h2>تاريخ المعرض</h2><label>الفترة المعروضة (مثال: 2026–2027)</label><input id="period" value="2026–2027"><button id="savePeriod">Save portfolio dates</button><div id="dateStatus"></div></section><section><h2>المشاريع الحالية</h2><div id="existing">اتصل أولاً لعرض المشاريع.</div><small>هذه النسخة تضيف مشاريع جديدة فقط؛ تعديل المشاريع القديمة والفيديوهات غير متاح بعد.</small></section></main><script>
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}input[type=checkbox]{width:auto}#remove{background:#803e36}#hint{color:#e2d3a3}#status{white-space:pre-wrap}#coverShot{max-width:100%;max-height:200px}</style><main><a class="back-link" href="./">← MW Portfolio · العودة للمعرض</a><h1>MW — Portfolio Admin</h1><p>نسخة تطوير مستقلة · preview/architects-studio</p><section><h2>الاتصال الآمن</h2><p>استخدم رمز GitHub محدود الصلاحيات لهذا المستودع فقط (Contents: Read and write). لا يتم تخزين الرمز أو إرساله إلى أي جهة سوى GitHub API. لا تشاركه مع أحد.</p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">إنشاء رمز GitHub</a><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px;border:1px solid #38515a;border-radius:6px;text-decoration:none">Manage Access Token · إدارة المفاتيح ↗</a></div><label>Access token</label><input id="token" type="password" autocomplete="off"><button id="connect">Connect</button><button id="disconnect">Disconnect</button><div id="connection"></div></section><section><h2>إدارة المشروع</h2>
+<label>المشروع أو الفيلم</label><select id="pick"></select>
+<button id="new">مشروع جديد</button><button id="remove">إزالة من المعرض</button>
+<p id="hint"></p><label>اسم المشروع</label><input id="title" maxlength="100"><label>القسم</label><select id="category"><option value="aiExterior">AI Exterior</option><option value="vrayExterior">V-Ray Exterior</option><option value="interior-ai">AI Interior</option><option value="interior-vray">V-Ray Interior</option><option value="films">Architectural Films</option></select><label>سنة المشروع</label><input id="year" type="number" min="1900" max="2100" placeholder="غير موثقة"><label>نوع المشروع</label><input id="type" placeholder="Mosque / Residential Villa / Interior Space" maxlength="80"><label>وصف مختصر</label><textarea id="description" maxlength="600"></textarea><div class="pair">
+<label>ترتيب العرض داخل القسم<input id="position" type="number" min="1"></label>
+<label>رقم العرض<input id="serial" maxlength="16"></label>
+<label>نمط العرض<select id="style"><option value="auto">تلقائي حسب القسم</option><option value="linen">كتاب كتاني</option><option value="signature">معرض معماري</option></select></label>
+<label>الخلفية<select id="paper"><option value="natural">طبيعية</option><option value="linen">كتان</option><option value="graphite">غرافيت</option></select></label>
+<label>الحركة<select id="motion"><option value="normal">هادئة</option><option value="off">بدون حركة</option></select></label>
+<label>الغلاف من صور المعرض<select id="cover"></select></label></div>
+<label><input id="featured" type="checkbox"> مميز ضمن الخارجي أو الداخلي أو الأفلام</label>
+<label><input id="hidden" type="checkbox"> إخفاء من العرض</label>
+<label><input id="tools" type="checkbox" checked> أدوات الرسم للكتاب المفتوح</label>
+<label>فيديو MP4 للأفلام فقط حتى 50 MB<input type="file" id="movie" accept="video/mp4"></label>
+<label>الصور الأصلية (JPEG / PNG / WebP، حتى 20 MB للصورة)</label><input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>للإضافة اختر الصور بالترتيب المطلوب. عند التعديل تصبح الصورة المرفوعة الأولى غلافاً وتبقى الصور السابقة ضمن المعرض. نقاط الخامات مرتبطة بالصورة الأولى الأصلية.</small><button id="showCover">معاينة الغلاف الحالي</button><img id="coverShot" alt="" hidden><div id="images"></div><label>الخامات (كل سطر: الاسم | اللون HEX | الوصف | X | Y؛ الإحداثيات بالنسبة المئوية على الغلاف)</label><textarea id="materials" rows="5" placeholder="Ivory Stone | #e4dfd4 | Façade cladding | 50 | 60"></textarea><button id="preview">Preview</button><button id="publish" disabled>حفظ في فرع المعاينة</button><div id="status" role="status"></div></section><section><h2>تاريخ المعرض</h2><label>الفترة المعروضة (مثال: 2026–2027)</label><input id="period" value="2026–2027"><button id="savePeriod">Save portfolio dates</button><div id="dateStatus"></div></section><section><h2>المشاريع الحالية</h2><div id="existing">اتصل أولاً لعرض المشاريع.</div><small>الإزالة تسحب المشروع من العرض مع إبقاء ملفاته الأصلية في المستودع.</small></section></main><script>
 const $=id=>document.getElementById(id),repo='mohammedwarda049-source/MOHAMMED-PORTFOLIO',base='https://api.github.com/repos/'+repo;let token='',files=[],busy=false;
 const status=t=>$('status').textContent=t;
 async function api(path,method='GET',body){const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});if(!r.ok)throw Error(method+' '+path+' : '+r.status+' '+(await r.text()).slice(0,300));return r.json()}
@@ -7,16 +21,100 @@ const decode=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,''
 function b64(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)}
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const js=v=>JSON.stringify(v).replace(/</g,'\\u003c');
-async function load(){const f=await api('/contents/index.html?ref=main');return decode(f.content)}
-$('connect').onclick=async()=>{if(busy)return;token=$('token').value.trim();$('token').value='';try{const s=await load();$('connection').textContent='تم الاتصال بالمستودع';$('publish').disabled=false;const d=new DOMParser().parseFromString(s,'text/html');$('existing').textContent=[...d.querySelectorAll('.project-name')].map(x=>x.textContent).join(' • ')}catch(e){token='';$('publish').disabled=true;$('connection').textContent=e.message}};
-$('disconnect').onclick=()=>{if(busy)return;token='';$('token').value='';$('publish').disabled=true;$('connection').textContent='تم قطع الاتصال'};
+const branch='preview/architects-studio',marker='<script id="mw-catalog" type="application/json">',endTag='<'+ '/script>';
+let items=[],loaded='',record=null;
+const family=x=>x.category==='films'?'film':x.category.startsWith('interior')?'inside':'outside';
+function parseCatalog(html){
+ const i=html.indexOf(marker);if(i<0)throw Error('تعذر العثور على بيانات الاستوديو');
+ return JSON.parse(html.slice(i+marker.length,html.indexOf(endTag,i)))
+}
+async function refresh(id=''){
+ const f=await api('/contents/index.html?ref='+branch);
+ loaded=f.sha;items=parseCatalog(decode(f.content));
+ $('pick').replaceChildren(new Option('مشروع جديد',''),...items.map(p=>new Option((p.hidden?'○ ':'')+p.index+' · '+p.title,p.id)));
+ $('existing').textContent=items.map(x=>x.title).join('  /  ');
+ selectRecord(id)
+}
+function selectRecord(id){
+ record=items.find(p=>p.id===id)||null;const p=record||{category:'vrayExterior',year:new Date().getFullYear(),images:[]};
+ $('pick').value=id;files=[];$('files').value='';$('movie').value='';draw();
+ for(const k of ['title','year','type','description','category'])$(k).value=p[k]??'';
+ $('serial').value=p.index||'';$('style').value=p.style||'auto';$('motion').value=p.motion||'normal';$('paper').value=p.paper||'natural';
+ $('featured').checked=!!p.featured;$('hidden').checked=!!p.hidden;$('tools').checked=p.tools!==false;
+ $('materials').value=(p.materials||[]).map((m,i)=>[...m,...(p.hotspots[i]||[50,50])].join(' | ')).join('\n');
+ $('cover').replaceChildren(...p.images.map((u,i)=>new Option((i+1)+' · '+u.split('/').pop(),i)));
+ $('cover').value=p.cover||0;$('cover').onchange();$('remove').disabled=!record||!token;
+ $('position').value=record?items.filter(x=>x.category===p.category).indexOf(record)+1:items.length+1;
+ $('hint').textContent=p.id==='M1'?'الغلاف الرئيسي المعتمد مستقل عن بطاقة المسجد.':'';
+}
+$('cover').onchange=()=>{const im=$('coverShot'),src=record?.images[+$('cover').value];im.hidden=true;im.removeAttribute('src');$('showCover').disabled=!src||!token};
+$('showCover').onclick=async()=>{
+ const r=record,i=+$('cover').value;if(!r||!token)return;
+ try{const path=r.thumb===i?'studio/'+r.id+'-480.webp':r.images[i];
+ const file=await api('/contents/'+path+'?ref='+branch);
+ const raw=file.content||(await api('/git/blobs/'+file.sha)).content;
+ if(record!==r||i!==+$('cover').value)return;
+ const im=$('coverShot');im.src='data:image/'+(path.endsWith('.webp')?'webp':path.endsWith('.png')?'png':'jpeg')+';base64,'+raw.replace(/\s/g,'');im.hidden=false
+ }catch(e){status(e.message)}
+};
+$('connect').onclick=async()=>{
+ if(busy)return;busy=true;token=$('token').value.trim();$('token').value='';
+ try{if(!token)throw Error('أدخل المفتاح');await refresh();$('connection').textContent='متصل بفرع المعاينة';$('publish').disabled=false}
+ catch(e){token='';$('publish').disabled=true;$('connection').textContent=e.message}
+ finally{busy=false}
+};
+$('disconnect').onclick=()=>{if(busy)return;token='';$('token').value='';$('publish').disabled=true;$('connection').textContent='تم قطع الاتصال';selectRecord('')};
+$('pick').onchange=()=>selectRecord($('pick').value);$('new').onclick=()=>selectRecord('');
 $('files').onchange=()=>{files=[...$('files').files];draw()};
+$('category').onchange=()=>{$('position').value=items.filter(x=>x.category===$('category').value&&x!==record).length+1};
+function plan(remove=false){
+ const list=items.filter(p=>p!==record).map(p=>({...p}));
+ if(remove)return {list,uploads:[]};
+ const title=$('title').value.trim(),category=$('category').value,year=+$('year').value||null,film=category==='films',movie=$('movie').files[0];
+ if(!title||(!record&&!files.length))throw Error('أدخل الاسم والغلاف');
+ if(!$('year').validity.valid||year&&(!Number.isInteger(year)||year<1900||year>2100))throw Error('سنة غير صحيحة');
+ if(!film&&movie||film&&!record?.video&&!movie||movie&&(movie.type!=='video/mp4'||movie.size>50*1024*1024))throw Error('تحقق من قسم الفيلم وملف MP4');
+ if(files.length>40||files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>20*1024*1024))throw Error('الحد 40 صورة، 20 MB لكل صورة');
+ const rows=$('materials').value.trim().split('\n').filter(Boolean).map(l=>l.split('|').map(x=>x.trim()));
+ if(rows.length>5||rows.some(r=>r.length!==5||!/^#[0-9a-f]{6}$/i.test(r[1])||!r[0]||!r[2]||r.slice(3).some(x=>!x||!Number.isFinite(+x)||+x<0||+x>100)))throw Error('تحقق من صيغة الخامات والإحداثيات');
+ const id=record?.id||'P'+Date.now(),folder='assets/projects/'+id+'/'+Date.now()+'-',uploads=files.map((f,i)=>[folder+i+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type]),f]);
+ const images=[...(record?.images||[]),...uploads.map(x=>x[0])],cover=files.length?images.length-files.length:+$('cover').value;
+ const video=movie?folder+'film.mp4':record?.video;if(movie)uploads.push([video,movie]);
+ const meta=record?.category===category?record.meta:$('category').selectedOptions[0].textContent;
+ const p={...record,id,title,meta,category,images,cover,video,year,index:$('serial').value.trim()||String(items.length+1).padStart(2,'0'),side:record?.side||'right',type:$('type').value.trim(),description:$('description').value.trim(),materials:rows.map(r=>r.slice(0,3)),hotspots:rows.map(r=>r.slice(3).map(Number)),featured:$('featured').checked,hidden:$('hidden').checked,tools:$('tools').checked,style:$('style').value,paper:$('paper').value,motion:$('motion').value};
+ if(record&&(title!==record.title||year!==record.year||category!==record.category)){delete p.galleryTitle;p.renamed=true}
+ if(!record)p.alt=images.length>1?1:0;
+ if(record&&cover===p.alt&&images.length>1){p.alt=images.findIndex((_,i)=>i!==cover);p.customDetail=true}
+ if(p.id==='M1'&&family(p)!=='outside')throw Error('مشروع الغلاف مرتبط بقسم العمارة الخارجية');
+ if(p.featured&&!p.hidden)list.forEach(x=>{if(family(x)===family(p))x.featured=false});
+ const peers=list.filter(x=>x.category===category),pos=Math.max(0,Math.floor(+$('position').value)-1);
+ const at=peers[pos]?list.indexOf(peers[pos]):peers.length?list.indexOf(peers.at(-1))+1:list.length;
+ list.splice(at,0,p);return {list,uploads,p}
+}
+$('preview').onclick=()=>{try{const {p}=plan();status([p.title,p.meta,p.year,p.images.length+' images',p.description].filter(Boolean).join(' · '))}catch(e){status(e.message)}};
+async function save(remove){
+ if(!token||busy||remove&&!record)return;
+ try{
+  const {list,uploads,p}=plan(remove);
+  if(!confirm((remove?'إزالة من المعاينة؟ ':'حفظ في المعاينة؟ ')+(p||record).title))return;
+  busy=true;document.querySelector('main').inert=true;
+  const ref=await api('/git/ref/heads/'+branch),head=ref.object.sha,commit=await api('/git/commits/'+head),f=await api('/contents/index.html?ref='+head);
+  if(f.sha!==loaded)throw Error('تغيّرت النسخة، أعد الاتصال قبل الحفظ');
+  const html=decode(f.content);parseCatalog(html);
+  const a=html.indexOf(marker)+marker.length,b=html.indexOf(endTag,a),next=html.slice(0,a)+js(list)+html.slice(b);
+  const tree=[];
+  async function add(path,content,encoding){const {sha}=await api('/git/blobs','POST',{content,encoding});tree.push({path,mode:'100644',type:'blob',sha})}
+  for(const [path,file] of uploads){status('رفع '+file.name);await add(path,b64(new Uint8Array(await file.arrayBuffer())),'base64')}
+  await add('index.html',next,'utf-8');
+  const t=await api('/git/trees','POST',{base_tree:commit.tree.sha,tree}),c=await api('/git/commits','POST',{message:remove?'Remove studio listing':'Update studio listing',tree:t.sha,parents:[head]});
+  await api('/git/refs/heads/'+branch,'PATCH',{sha:c.sha,force:false});
+  status('تم الحفظ في فرع المعاينة · '+c.sha);
+  try{await refresh(p?.id||'')}catch{status('تم الحفظ. أعد الاتصال لقراءة التحديث')}
+ }catch(e){status(e.message)}finally{busy=false;document.querySelector('main').inert=false}
+}
+$('publish').onclick=()=>save(false);$('remove').onclick=()=>save(true);
+selectRecord('');
+
 function draw(){const box=$('images');box.replaceChildren();files.forEach((f,i)=>{const row=document.createElement('div'),im=document.createElement('img'),url=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(url);im.src=url;row.append(im,document.createTextNode((i===0?'Cover · ':'')+f.name));for(const [label,delta] of [['↑',-1],['↓',1],['Remove',0]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(busy)return;if(!delta)files.splice(i,1);else if(files[i+delta])[files[i],files[i+delta]]=[files[i+delta],files[i]];draw()};row.append(b)}box.append(row)})}
-function data(){const title=$('title').value.trim(),category=$('category').value,type=$('type').value.trim(),description=$('description').value.trim();if(!title||!type||!files.length)throw Error('أدخل الاسم والنوع والصور');if(files.length>40||files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>20*1024*1024))throw Error('الحد 40 صورة، 20 MB لكل صورة، بصيغة JPEG أو PNG أو WebP');const rows=$('materials').value.trim().split('\n').filter(Boolean).map(l=>l.split('|').map(x=>x.trim()));if(rows.length>5||rows.some(r=>r.length!==5||!/^#[0-9a-f]{6}$/i.test(r[1])||!r[0]||!r[2]||r.slice(3).some(x=>!x||!Number.isFinite(+x)||+x<0||+x>100)))throw Error('أدخل حتى خمس خامات بصيغة صحيحة مع الإحداثيات');const year=Number($("year").value);if(!Number.isInteger(year)||year<1900||year>2100)throw Error("سنة غير صحيحة");return {title,category,type,description,rows,year}}
-$('preview').onclick=()=>{try{const d=data();status(d.title+' · '+d.category+' · '+files.length+' images\n'+d.description+'\nالغلاف: '+files[0].name)}catch(e){status(e.message)}};
-function replaceOnce(s,a,b){if(s.split(a).length!==2)throw Error('تغير قالب الموقع؛ لم يتم النشر');return s.replace(a,()=>b)}
-$('publish').onclick=async()=>{if(busy||!token)return;let d;try{d=data()}catch(e){status(e.message);return}if(!confirm('نشر '+d.title+' على الموقع الرسمي؟'))return;busy=true;$('publish').disabled=true;const selected=files.slice();try{status('قراءة آخر نسخة...');const ref=await api('/git/ref/heads/main'),head=ref.object.sha,commit=await api('/git/commits/'+head),f=await api('/contents/index.html?ref='+head);let s=decode(f.content);const key=(d.category.startsWith('interior')?'IN':'P')+Date.now(),interior=d.category.startsWith('interior'),ai=d.category.includes('ai'),tag=(ai?'AI':'V-Ray')+' '+(interior?'Interior':'Exterior'),folder='assets/projects/'+key+'/',names=selected.map((f,i)=>String(i+1).padStart(2,'0')+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type])),doc=new DOMParser().parseFromString(s,'text/html'),section=doc.querySelector(d.category==='aiExterior'||d.category==='vrayExterior'?'#'+d.category:'.'+d.category),grid=section?.querySelector('.project-grid'),last=grid?.lastElementChild;if(!last||!last.dataset&&!last.outerHTML)throw Error('القسم غير متاح');const oldKey=last.querySelector('[data-case-project]')?.dataset.caseProject;const lines=s.split('\n'),anchor=lines.find(l=>l.includes('data-case-project="'+oldKey+'"')&&l.includes('<article'));if(!anchor)throw Error('لم يتم العثور على قالب القسم');const image=(n,alt='')=>'<img loading="lazy" decoding="async" src="'+folder+n+'" alt="'+esc(alt)+'">';const card='<article class="project '+(interior?'interior-card ':'')+'reveal"><div class="project-card case-project" data-case-project="'+key+'">'+image(names[0],d.title)+'<div class="project-info"><div><div class="project-name">'+esc(d.title)+'</div><div class="project-tag">'+tag+' · '+d.year+'</div></div><div class="project-index">NEW</div></div></div><div class="project-thumbs">'+names.slice(1,4).map(n=>image(n)).join('')+'</div></article>';s=replaceOnce(s,anchor,anchor+'\n'+card);
-const experience={index:'NEW',title:d.title,meta:tag+' · '+d.year,side:'right',materials:d.rows.map(r=>r.slice(0,3)),type:d.type,description:d.description};const gallery={title:d.title+' · '+tag+' · '+d.year,count:names.length,path:folder,names};s=replaceOnce(s,'const projectExperience={','const projectExperience={\n'+key+':'+js(experience)+',');s=replaceOnce(s,'const projects={','const projects={\n'+key+':'+js(gallery)+',');s=replaceOnce(s,'const hotspotPositions={','const hotspotPositions={\n'+key+':'+js(d.rows.map(r=>[+r[3],+r[4]]))+',');if(s.includes("type=key==='M1'?'Religious Architecture':interior?'Interior Space':'Residential Villa'"))s=s.replace("type=key==='M1'?'Religious Architecture':interior?'Interior Space':'Residential Villa'","type=d.type|| (key==='M1'?'Religious Architecture':interior?'Interior Space':'Residential Villa')");if(s.includes("+'</span></div>';\n  wrap.appendChild(info);"))s=s.replace("+'</span></div>';\n  wrap.appendChild(info);","+'</span></div>';\n  if(d.description){const p=document.createElement('p');p.textContent=d.description;info.appendChild(p)}\n  wrap.appendChild(info);");
-const tree=[];for(let i=0;i<selected.length;i++){status('رفع الصورة '+(i+1)+' / '+selected.length);const blob=await api('/git/blobs','POST',{content:b64(new Uint8Array(await selected[i].arrayBuffer())),encoding:'base64'});tree.push({path:folder+names[i],mode:'100644',type:'blob',sha:blob.sha})}const blob=await api('/git/blobs','POST',{content:s,encoding:'utf-8'});tree.push({path:'index.html',mode:'100644',type:'blob',sha:blob.sha});const t=await api('/git/trees','POST',{base_tree:commit.tree.sha,tree}),c=await api('/git/commits','POST',{message:'Add portfolio project: '+d.title,tree:t.sha,parents:[head]});await api('/git/refs/heads/main','PATCH',{sha:c.sha,force:false});status('تم حفظ المشروع على GitHub. انتظر اكتمال GitHub Pages.\nCommit: '+c.sha);$('existing').textContent+=' • '+d.title;files=[];$('files').value='';draw();$('title').value=''}catch(e){status('لم يكتمل النشر: '+e.message)}finally{busy=false;$('publish').disabled=!token}};
-$('savePeriod').onclick=async()=>{if(busy||!token)return;const p=$('period').value.trim();if(!/^\d{4}(?:[–-]\d{4})?$/.test(p)){ $('dateStatus').textContent='أدخل سنة أو فترة صحيحة';return}if(!confirm('تحديث تاريخ المعرض إلى '+p+'؟'))return;busy=true;try{const f=await api('/contents/index.html?ref=main');let s=decode(f.content);const pattern=/(Architectural Visualization Portfolio · |بورتفوليو التصور المعماري · |© )\d{4}(?:[–-]\d{4})?/g;let n=0;s=s.replace(pattern,(_,prefix)=>{n++;return prefix+p});if(!n)throw Error('لم يتم العثور على التاريخ');await api('/contents/index.html','PUT',{message:'Update portfolio date range',content:b64(new TextEncoder().encode(s)),sha:f.sha,branch:'main'});$('dateStatus').textContent='تم حفظ التاريخ على GitHub'}catch(e){$('dateStatus').textContent=e.message}finally{busy=false}};
+$('savePeriod').onclick=async()=>{if(busy||!token)return;const p=$('period').value.trim();if(!/^\d{4}(?:[–-]\d{4})?$/.test(p)){ $('dateStatus').textContent='أدخل سنة أو فترة صحيحة';return}if(!confirm('تحديث تاريخ المعرض إلى '+p+'؟'))return;busy=true;try{const f=await api('/contents/index.html?ref='+branch+'');let s=decode(f.content);const pattern=/(Architectural Visualization Portfolio · |بورتفوليو التصور المعماري · |© )\d{4}(?:[–-]\d{4})?/g;let n=0;s=s.replace(pattern,(_,prefix)=>{n++;return prefix+p});if(!n)throw Error('لم يتم العثور على التاريخ');await api('/contents/index.html','PUT',{message:'Update portfolio date range',content:b64(new TextEncoder().encode(s)),sha:f.sha,branch});$('dateStatus').textContent='تم حفظ التاريخ في فرع المعاينة';await refresh()}catch(e){$('dateStatus').textContent=e.message}finally{busy=false}};
 </script></html>
