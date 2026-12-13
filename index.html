@@ -697,7 +697,7 @@ function setLang(lang){const d=tr[lang]||tr.en;document.documentElement.lang=lan
      b.setAttribute('d','M-3 '+a+' Q-1.5 '+(a-.6)+' 0 0 Q1.5 '+(a-.6)+' 3 '+a+' Q1.3 '+a+' 0 .55 Q-1.3 '+a+' -3 '+a);
    });
  }
- function tick(now){if(prev)elapsed+=Math.min(100,now-prev)/1000;prev=now;draw(elapsed);id=requestAnimationFrame(tick)}
+ function tick(now){if(prev)elapsed+=(now-prev)/1000;prev=now;draw(elapsed);id=requestAnimationFrame(tick)}
  function sync(){cancelAnimationFrame(id);prev=0;if(reduce.matches){draw(0);return}if(visible&&ready&&!document.hidden)id=requestAnimationFrame(tick)}
  document.addEventListener('visibilitychange',sync);
  reduce.addEventListener?.('change',sync);
