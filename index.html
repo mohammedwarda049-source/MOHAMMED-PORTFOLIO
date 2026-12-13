@@ -1634,14 +1634,58 @@ function buildMaterialStudy(key,src,alt){
 const studioViewer=document.getElementById('studioViewer'),studioImage=document.getElementById('studioImage'),studioClose=document.getElementById('studioClose'),studioPrev=document.getElementById('studioPrev'),studioNext=document.getElementById('studioNext'),studioCounter=document.getElementById('studioCounter');
 let studioSources=[],studioIndex=0;
 function showStudioImage(){if(!studioSources.length)return;studioImage.src=studioSources[studioIndex];studioImage.alt=gt.textContent+' '+(studioIndex+1);studioCounter.textContent=String(studioIndex+1).padStart(2,'0')+' / '+String(studioSources.length).padStart(2,'0')}
-function openStudio(src){studioSources=[...gallery.querySelectorAll('img')].map(x=>x.src).filter((v,i,a)=>a.indexOf(v)===i);studioIndex=Math.max(0,studioSources.indexOf(src));showStudioImage();studioViewer.classList.add('open');studioViewer.setAttribute('aria-hidden','false')}
-function closeStudio(){studioViewer.classList.remove('open');studioViewer.setAttribute('aria-hidden','true');studioImage.removeAttribute('src')}
+// Keep each phone overlay one Back gesture away from its parent.
+const phoneLayers = new Map()
+let layerSequence = 0, activeLayer = null, restoringLayer = false
+function trackLayer(id, reopen) {
+  if (restoringLayer || !matchMedia('(pointer: coarse) and (max-width: 1024px)').matches) return
+  const key = ++layerSequence
+  const entry = {id, key, reopen, parent: activeLayer, y: id === 'galleryModal' && returning ? originY : scrollY}
+  try {
+    history.pushState({...history.state, mwLayer:key}, '')
+  } catch { return }
+  for (const k of phoneLayers.keys()) if (k > (activeLayer?.key || 0)) phoneLayers.delete(k)
+  phoneLayers.set(key,entry)
+  activeLayer = entry
+}
+function backLayer(id) {
+  if (restoringLayer || activeLayer?.id !== id || history.state?.mwLayer !== activeLayer.key) return false
+  history.back()
+  return true
+}
+window.addEventListener('popstate', event => {
+  const target = phoneLayers.get(event.state?.mwLayer) || null
+  if (target === activeLayer) return
+  restoringLayer = true
+  try {
+    const path = []
+    for (let item=target; item; item=item.parent) path.unshift(item)
+    while (activeLayer && !path.includes(activeLayer)) {
+      const {id, y} = activeLayer
+      activeLayer = activeLayer.parent
+      if (id === 'studioViewer') closeStudio()
+      else closeModal(id)
+      if (!target && id !== 'studioViewer') setTimeout(() => {
+        if (!activeLayer && Math.abs(scrollY - y) > 2) scrollTo({top:y, behavior:'instant'})
+      }, 350)
+    }
+    for (const item of path.slice(path.indexOf(activeLayer)+1)) {
+      item.reopen()
+      activeLayer = item
+    }
+  } finally { restoringLayer = false }
+})
+function openStudio(src){trackLayer('studioViewer',()=>openStudio(src));studioSources=[...gallery.querySelectorAll('img')].map(x=>x.src).filter((v,i,a)=>a.indexOf(v)===i);studioIndex=Math.max(0,studioSources.indexOf(src));showStudioImage();studioViewer.classList.add('open');studioViewer.setAttribute('aria-hidden','false')}
+function closeStudio(){if(backLayer('studioViewer'))return;studioViewer.classList.remove('open');studioViewer.setAttribute('aria-hidden','true');studioImage.removeAttribute('src')}
 studioClose.addEventListener('click',closeStudio);studioViewer.addEventListener('click',e=>{if(e.target===studioViewer)closeStudio()});
 studioPrev.addEventListener('click',()=>{studioIndex=(studioIndex-1+studioSources.length)%studioSources.length;showStudioImage()});
 studioNext.addEventListener('click',()=>{studioIndex=(studioIndex+1)%studioSources.length;showStudioImage()});
 document.addEventListener('keydown',e=>{if(!studioViewer.classList.contains('open'))return;if(e.key==='Escape'){e.stopImmediatePropagation();closeStudio()}if(e.key==='ArrowLeft')studioPrev.click();if(e.key==='ArrowRight')studioNext.click()});
 gallery.addEventListener('click',e=>{const im=e.target.closest('img');if(!im)return;if(e.target.closest('.macro-card'))return;e.stopPropagation();openStudio(im.src)});
-function openProject(key){const p=projects[key];if(!p)return;gt.textContent=p.title;gallery.innerHTML='';for(let i=1;i<=p.count;i++){const n=p.pad?String(i).padStart(2,'0'):i;const src=p.names?p.path+p.names[i-1]:p.path+n+'.jpg';if(i===1&&projectExperience[key]){gallery.appendChild(buildMaterialStudy(key,src,p.title+' '+i));continue}const im=document.createElement('img');im.loading="lazy";im.src=src;im.alt=p.title+' '+i;if(i===1&&p.count>3)im.classList.add('wide');gallery.appendChild(im)}gm.classList.add('open');gm.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'} document.querySelectorAll('[data-project]').forEach(el=>el.addEventListener('click',()=>openProject(el.dataset.project)));
+function openProject(key){const p=projects[key];if(!p)return;
+ const selected=returning, y=originY;
+ trackLayer('galleryModal',()=>{returning=selected;originY=y;openProject(key)});
+ gt.textContent=p.title;gallery.innerHTML='';for(let i=1;i<=p.count;i++){const n=p.pad?String(i).padStart(2,'0'):i;const src=p.names?p.path+p.names[i-1]:p.path+n+'.jpg';if(i===1&&projectExperience[key]){gallery.appendChild(buildMaterialStudy(key,src,p.title+' '+i));continue}const im=document.createElement('img');im.loading="lazy";im.src=src;im.alt=p.title+' '+i;if(i===1&&p.count>3)im.classList.add('wide');gallery.appendChild(im)}gm.classList.add('open');gm.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'} document.querySelectorAll('[data-project]').forEach(el=>el.addEventListener('click',()=>openProject(el.dataset.project)));
 
 
 let returning,pending,originY=0;
@@ -1833,8 +1877,8 @@ async function playFilm(el){
  vp.play().catch(()=>{})
  }catch{if(!ticket.signal.aborted)vt.textContent+=' · Please reopen to retry'}
 }
-const vm=document.getElementById('videoModal'),vp=document.getElementById('videoPlayer'),vt=document.getElementById('videoTitle');document.querySelectorAll('[data-video]').forEach(el=>el.addEventListener('click',()=>{vt.textContent=el.querySelector('strong')?.textContent||el.dataset.videoTitle||'Film';vp.muted=true;vm.classList.add('open');vm.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';playFilm(el)}));
-function closeModal(id){if(returning){const target=returning;returning=null;if(id==='galleryModal')returnToBook(target);target.focus({preventScroll:true})}const m=document.getElementById(id);m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';if(id==='videoModal'){requestFilm?.abort();if(filmURL)URL.revokeObjectURL(filmURL);filmURL=null;vp.removeAttribute('poster');vp.pause();vp.removeAttribute('src');vp.load()}}
+const vm=document.getElementById('videoModal'),vp=document.getElementById('videoPlayer'),vt=document.getElementById('videoTitle');document.querySelectorAll('[data-video]').forEach(el=>el.addEventListener('click',()=>{trackLayer('videoModal',()=>el.click());vt.textContent=el.querySelector('strong')?.textContent||el.dataset.videoTitle||'Film';vp.muted=true;vm.classList.add('open');vm.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';playFilm(el)}));
+function closeModal(id){if(backLayer(id))return;if(returning){const target=returning;returning=null;if(id==='galleryModal')returnToBook(target);target.focus({preventScroll:true})}const m=document.getElementById(id);m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';if(id==='videoModal'){requestFilm?.abort();if(filmURL)URL.revokeObjectURL(filmURL);filmURL=null;vp.removeAttribute('poster');vp.pause();vp.removeAttribute('src');vp.load()}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));[gm,vm].forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));addEventListener('keydown',e=>{if(e.key==='Escape'){if(gm.classList.contains('open'))closeModal('galleryModal');if(vm.classList.contains('open'))closeModal('videoModal')}});
 
 const tr={en:{brandMini:'Arch Mohammed Warda',navExterior:'Exterior',navInterior:'Interior',navFilms:'AI Films',navContact:'Contact',eyebrow:'Architectural Visualization Portfolio · 2026',rotateHint:'Drag the logo to rotate 360°',heroTitle:'Architecture, atmosphere<br>and motion.',heroDesc:'A cinematic portfolio connecting exterior visualization, interior design and AI architectural films in one interactive experience.',exploreBtn:'Explore the portfolio ↓',contactBtn:'Contact',heroFoot1:'Dubai / UAE',heroFoot2:'V-Ray · AI · Motion',heroFoot3:'Scroll to explore',extKicker:'01 · Exterior / Featured',extTitle:'Villa 01',extDesc:'The flagship exterior project is presented as a complete visual story, from the entrance and landscape to the rear courtyard and aerial view.',signatureVilla:'Signature Villa',signatureSub:'V-Ray Exterior Visualization · Featured Case Study',frames13:'13 selected frames',viewStory:'View full Villa 01 story →',vrayExtKicker:'02 · Exterior / V-Ray',vrayExtTitle:'Rendered with control.',vrayExtDesc:'A controlled set of exterior projects developed with V-Ray, each presented through three defining views.',aiExtKicker:'03 · Exterior / AI',aiExtTitle:'New visual workflows.',aiExtDesc:'AI-assisted exterior visualization is kept as a distinct collection while preserving the same studio identity.',doorKicker:'Transition 01 · Exterior → Interior',doorTitle:'Enter through the architecture.',doorDesc:'Open the branded door to move from the exterior world into the interior collection.',doorEnter:'Open door · Enter Interior',inFeaturedKicker:'04 · Interior / Featured',inFeaturedTitle:'Main Living Space',inFeaturedDesc:'IN1 is the primary interior project, presented as a continuous study of light, furniture, material texture and spatial atmosphere.',in1Hero:'Warm Minimal Living',in1StoryTitle:'A calm material story.',in1StoryDesc:'Soft neutral upholstery, warm timber, controlled linear lighting and sculptural furniture are revealed progressively as the visitor scrolls.',viewInteriorStory:'View all IN1 frames →',inVrayKicker:'05 · Interior / V-Ray',inVrayTitle:'Rooms with distinct character.',inVrayDesc:'Bedroom, bathroom, kitchen and bedroom-study projects presented as focused interior case studies.',in2Name:'Bedroom Suite',in3Name:'Statement Bathroom',in4Name:'Classic Kitchen',in5Name:'Bedroom & Study',inAiKicker:'06 · Interior / AI',inAiTitle:'AI-driven interior concepts.',inAiDesc:'Commercial and residential interior concepts extend the portfolio into AI-assisted spatial storytelling.',inAi1Name:'Fashion Boutique',inAi2Name:'Double-Height Residence',filmPortalKicker:'Transition 02 · Still Image → Motion',filmPortalTitle:'Enter AI Motion.',filmPortalDesc:'Activate the branded camera to move from still visualization into architectural films.',cameraEnter:'Activate Camera · Enter Films',filmsKicker:'07 · AI Architectural Films',filmsTitle:'Projects in motion.',filmsDesc:'Exterior, interior, transformation and construction stories produced as cinematic AI-driven architectural films.',film6Title:'Courtyard Villa',film6Tag:'Architectural Film · 01:35',film1Title:'Exterior Villa Reveal',film1Tag:'Exterior · AI Architectural Film',film2Title:'Exterior Journey',film2Tag:'Aerial → Villa · AI Film',film3Title:'Commercial Interior Film',film3Tag:'Interior · Retail / Product Story',film4Title:'AI Interior Transformation',film4Tag:'Raw Space → Final Interior',film5Title:'Construction & Brand Finale',film5Tag:'Vertical Film · Build / Reveal / Brand',portraitNote:'Professional closing portrait · grey suit, white shirt and teal tie',aboutKicker:'Arch Mohammed Warda',aboutTitle:'Let’s create the next space.',aboutDesc:'Exterior visualization, interior design and cinematic AI motion brought together as one architectural portfolio experience.',uae:'UAE',syria:'Syria',footerLeft:'© 2026 Arch Mohammed Warda',footerRight:'Architecture · Visualization · AI Motion'},
