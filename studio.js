@@ -72,16 +72,24 @@ function buildStudio(items){
      card.style.setProperty('--depth',({slim:'4%',standard:'6.6%',heavy:'8%'})[p.depth]||'6.6%');
      const mark=node('img','stamp');mark.src='studio/mark.webp';mark.alt='';mark.loading='lazy';
      const edge=node('i','paper-edge'),back=node('i','back-board'),spine=node('i','bound-spine');
-     body.prepend(back,edge,spine);face.append(mark);
+     body.prepend(back,edge,spine);
+     for(let n=0;n<4;n++)edge.append(node('i','signature-layer'));
+     if(!big)face.append(node('i','endpaper'));face.append(mark);
      if(big){
        const verso=body.querySelector('.verso');
        verso.prepend(caption);
        verso.append(mark,node('i','ribbon'));
        for(const page of [face,verso])page.append(node('i','curl'));
+       const surface=$('#exterior');
+       if(p.environment!==false&&p.motion!=='off'){
+         const light=node('i','daylight');light.setAttribute('aria-hidden','true');surface.append(light);
+         if(p.tools!==false){const shade=node('i','tree-shade');shade.setAttribute('aria-hidden','true');surface.append(shade)}
+         const watch=new IntersectionObserver(([entry])=>surface.classList.toggle('lit',entry.isIntersecting));watch.observe(surface)
+       }
        if(p.tools!==false){
           const desk=document.getElementById('exterior');
           for(const n of ['plant','model','compass','pen','ruler','rolls']){
-            const o=node('img','prop prop-'+n);o.src='studio/'+n+'.webp';o.loading='lazy';o.alt='';desk.append(o);
+            const o=node('img','prop prop-'+n);o.decoding='async';o.src='studio/'+n+'.webp';o.loading='lazy';o.alt='';desk.append(o);
           }
           desk.append(node('i','tracing'));
        }
@@ -89,7 +97,8 @@ function buildStudio(items){
      }else{
        face.append(node('i','hinge'),node('i','gloss'));
        const inside=body.querySelector('.verso');
-       const opening=inside.querySelector('img');opening.loading='lazy';opening.decoding='async';opening.alt='';opening.removeAttribute('srcset');opening.src=p.thumb===0&&!p.cover?face.querySelector('img').src:(p.alt===0&&!p.customDetail&&p.thumb!=null?'studio/'+p.id+'-detail.webp':p.images[0]);opening.onerror=()=>{opening.onerror=null;opening.src=p.images[0]};
+       const opening=inside.querySelector('img');opening.loading='lazy';opening.decoding='async';opening.alt='';opening.removeAttribute('srcset');if(p.thumb===0&&!p.cover){const cover=face.querySelector('.print');opening.sizes=cover.sizes;opening.srcset=cover.srcset;opening.src=cover.src}
+       else opening.src=(p.alt===0&&!p.customDetail&&p.thumb!=null?'studio/'+p.id+'-detail.webp':p.images[0]);opening.onerror=()=>{opening.onerror=null;opening.removeAttribute("srcset");opening.src=p.images[0]};
        inside.append(node('i','curl'));
      }
    }
@@ -114,6 +123,6 @@ function buildStudio(items){
  }
  const enter=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('landed');enter.unobserve(e.target)}},{rootMargin:'0px 0px 4% 0px'});
  for(const rack of Object.values(groups))Array.from(rack.children).forEach((c,i)=>{if(c.matches('.book,.spread,.board')){
- c.style.setProperty('--stagger',(i%3)*75+'ms');c.classList.add('arrive');enter.observe(c)}});
+ if(c.dataset.motion==='off')return;c.style.setProperty('--stagger',(i%3)*75+'ms');c.classList.add('arrive');enter.observe(c)}});
  return {meta,projects,points};
 }

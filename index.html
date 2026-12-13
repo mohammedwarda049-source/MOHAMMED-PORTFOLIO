@@ -1634,8 +1634,13 @@ function portalZoom(card,out=false){
  const ghost=document.createElement('img');ghost.className='studio-flight';ghost.src=im.currentSrc||im.src;ghost.alt='';
  const w=Math.min(innerWidth*.96,1140),h=Math.min(innerHeight*.8,w*im.naturalHeight/im.naturalWidth);
  document.body.append(ghost);
- const seq=[{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:1},{left:(innerWidth-w)/2+'px',top:(innerHeight-h)/2+'px',width:w+'px',height:h+'px',opacity:1}];
- const anim=ghost.animate(out?seq.reverse():seq,{duration:out?290:500,easing:'cubic-bezier(.3,.1,.16,1)',fill:'both'});
+ const left=(innerWidth-w)/2,top=(innerHeight-h)/2;
+ Object.assign(ghost.style,{left:left+'px',top:top+'px',width:w+'px',height:h+'px',transformOrigin:'center'});
+ const scale=Math.max(r.width/w,r.height/h),dx=r.left+r.width/2-innerWidth/2,dy=r.top+r.height/2-innerHeight/2;
+ const cropX=50*(1-r.width/(w*scale)),cropY=50*(1-r.height/(h*scale));
+ const seq=[{transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')',clipPath:'inset('+cropY+'% '+cropX+'%)'},
+ {transform:'translate3d(0,0,0) scale(1)',clipPath:'inset(0% 0%)'}];
+ const anim=ghost.animate(out?seq.reverse():seq,{duration:out?310:500,easing:'cubic-bezier(.32,.06,.17,1)',fill:'both'});
  anim.finished.then(()=>ghost.remove(),()=>ghost.remove());return anim;
 }
 function returnToBook(card){
@@ -1661,7 +1666,12 @@ document.querySelectorAll('.edition').forEach(card=>{
    function zoom(){
      try{flight=portalZoom(card);if(!flight)return launch();timer=setTimeout(launch,575);flight.finished.then(launch,launch)}catch{launch()}
    }
-   if(card.classList.contains('book')){card.classList.add('opening');timer=setTimeout(zoom,innerWidth<=740?420:790)}
+   if(card.classList.contains('book')){
+     const sheet=card.querySelector('.verso img');sheet.loading='eager';
+     const first=projects[card.dataset.caseProject].names[0];
+     if(first){const full=new Image();full.decoding='async';full.src=first}
+     card.classList.add('opening');timer=setTimeout(zoom,innerWidth<=740?480:790)
+   }
    else zoom();
  });
 });
