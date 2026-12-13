@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0b1519" />
-<meta name="description" content="Mohammed Warda — architectural design, exterior and interior visualization, V-Ray and AI architectural films in Dubai, UAE." /><meta property="og:title" content="MW — Architectural Portfolio"/><meta property="og:description" content="Architecture, atmosphere and motion."/><meta property="og:image" content="https://mohammedwarda049-source.github.io/MOHAMMED-PORTFOLIO/assets/projects/M1/2.jpg"/><meta property="og:type" content="website"/>
+<meta name="description" content="Mohammed Warda — architectural design, exterior and interior visualization, V-Ray and AI architectural films in Dubai, UAE." /><meta property="og:title" content="MW — Architectural Portfolio"/><meta property="og:description" content="Architecture, atmosphere and motion."/><meta property="og:image" content="https://mohammedwarda049-source.github.io/MOHAMMED-PORTFOLIO/assets/projects/M1/4.jpg"/><meta property="og:type" content="website"/>
 <title>Arch Mohammed Warda — Architectural Visualization</title>
 <style>
 :root{
@@ -129,6 +129,12 @@ html[dir="rtl"] .section-head,html[dir="rtl"] .feature-meta,html[dir="rtl"] .her
 .hero-mosque{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(.82) contrast(1.08) saturate(.86);pointer-events:none}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,13,16,.94),rgba(7,13,16,.58) 48%,rgba(7,13,16,.12)),linear-gradient(0deg,#070d10 0%,transparent 40%);pointer-events:none}.hero-content{margin-inline-end:auto;text-align:start;max-width:660px}.hero .logo-stage{width:min(460px,72vw);height:240px;min-height:0;margin:0}.hero-actions{justify-content:flex-start}.hero-project-link{position:absolute;z-index:4;right:28px;bottom:85px;color:white;background:#070d10b8;border:1px solid #ffffff44;border-radius:999px;padding:12px 18px;cursor:pointer;font-size:11px;letter-spacing:.1em}.hero-project-link span{margin-left:12px}.hero-foot{z-index:4}.logo-stage{touch-action:pan-y}.mobile-jump{display:none}html{scroll-padding-top:85px}button,a{-webkit-tap-highlight-color:transparent}
 @media(max-width:800px){.hero{min-height:100svh;padding:100px 20px 100px;align-items:end}.hero-mosque{object-position:62% center}.hero:after{background:linear-gradient(0deg,#070d10 0%,rgba(7,13,16,.88) 32%,rgba(7,13,16,.15) 85%)}.hero-content{margin:0;max-width:100%;text-align:center}.hero .logo-stage{width:min(310px,80vw);height:155px;margin:auto}.hero-actions{justify-content:center}.hero-project-link{bottom:18px;right:50%;transform:translateX(50%);white-space:nowrap}.mobile-jump{display:flex;position:sticky;top:65px;z-index:90;gap:8px;overflow-x:auto;padding:9px 12px;background:#070d10f5;color:white;scrollbar-width:none}.mobile-jump a{flex:none;padding:10px 14px;border:1px solid #ffffff30;border-radius:999px;font-size:12px}.project,.interior-card{transform:none!important}.reveal{transition-duration:.25s!important}.portal,.film-portal{min-height:540px}.project-thumbs{touch-action:pan-y}.camera-scene{touch-action:pan-y}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.mosque-cycle,.sky-flight{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mosque-cycle{transform-origin:63% 42%;overflow:hidden}
+.mosque-cycle .hero-mosque{filter:none;object-position:center}
+.mosque-cycle .sunset,.mosque-cycle .night,.sky-flight{opacity:0}
+@media(max-width:800px){.mosque-cycle .hero-mosque{object-position:62% center}.sky-flight{width:max(100%,177.778svh);left:62%;transform:translateX(-62%)}}
 </style>
 </head>
 <body>
@@ -152,7 +158,12 @@ html[dir="rtl"] .section-head,html[dir="rtl"] .feature-meta,html[dir="rtl"] .her
 </div>
 
 <header class="hero" id="top">
-  <img class="hero-mosque" src="assets/projects/M1/2.jpg" alt="" fetchpriority="high" decoding="async">
+  <div class="mosque-cycle" aria-hidden="true">
+    <img class="hero-mosque" src="assets/projects/M1/4.jpg" alt="" fetchpriority="high">
+    <img class="hero-mosque sunset" src="assets/projects/M1/4-sunset.webp" alt="">
+    <img class="hero-mosque night" src="assets/projects/M1/4-night.webp" alt="">
+    <svg viewBox="0 0 540 303.75" preserveAspectRatio="xMidYMid slice" class="sky-flight"><g fill="#192932"><path/><path/><path/><path/></g></svg>
+  </div>
   <div class="hero-orb one"></div><div class="hero-orb two"></div>
   <div class="hero-content">
     <div class="eyebrow" data-i18n="eyebrow">Architectural Visualization Portfolio · 2026</div>
@@ -667,5 +678,32 @@ ar:{brandMini:'محمد وردة',navExterior:'الخارجي',navInterior:'ال
 function setLang(lang){const d=tr[lang]||tr.en;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(d[k]!=null)el.innerHTML=d[k]});document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang))}document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));setLang('en');
 })();
 </script>
-<script>document.querySelector('[data-hero-mosque]').addEventListener('click',()=>{const card=document.querySelector('[data-case-project="M1"]');if(card){card.scrollIntoView({block:'center'});card.click()}});</script></body>
+<script>document.querySelector('[data-hero-mosque]').addEventListener('click',()=>{const card=document.querySelector('[data-case-project="M1"]');if(card){card.scrollIntoView({block:'center'});card.click()}});</script><script>
+(()=>{
+ const box=document.querySelector('.mosque-cycle'), sun=box.querySelector('.sunset'), night=box.querySelector('.night'), sky=box.querySelector('svg'), birds=sky.querySelectorAll('path');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let elapsed=0, prev=0, visible=true, id=0, ready=false;
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ function draw(t){
+   const p=9-Math.abs(t%18-9);
+   sun.style.opacity=clamp((p-2)/3);
+   night.style.opacity=clamp((p-4)/3);
+   box.style.transform='scale('+(1+.024*(1-Math.cos(Math.PI*t/9)))+')';
+   const u=t%36;
+   sky.style.opacity=.74*clamp(u*3)*clamp(4-u);
+   if(u<4)birds.forEach((b,i)=>{
+     const a=1.4*Math.sin(t*(12+i)+i)-.65;
+     b.setAttribute('transform','translate('+(298+u*14-i*5)+' '+(68-u*6+[0,-6,3,-4][i])+') scale('+(1-i*.1)+')');
+     b.setAttribute('d','M-3 '+a+' Q-1.5 '+(a-.6)+' 0 0 Q1.5 '+(a-.6)+' 3 '+a+' Q1.3 '+a+' 0 .55 Q-1.3 '+a+' -3 '+a);
+   });
+ }
+ function tick(now){if(prev)elapsed+=Math.min(100,now-prev)/1000;prev=now;draw(elapsed);id=requestAnimationFrame(tick)}
+ function sync(){cancelAnimationFrame(id);prev=0;if(reduce.matches){draw(0);return}if(visible&&ready&&!document.hidden)id=requestAnimationFrame(tick)}
+ document.addEventListener('visibilitychange',sync);
+ reduce.addEventListener?.('change',sync);
+ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(box);
+ Promise.all([...box.querySelectorAll('img')].map(i=>i.decode())).then(()=>{ready=true;sync()}).catch(()=>draw(0));
+})();
+</script>
+</body>
 </html>
