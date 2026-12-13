@@ -1,4 +1,4 @@
-.atelier{--ink2:#10262b;--paper2:#f7f5ee;--edge:#cbc5b7;--teal2:#23656a;padding:clamp(50px,6vw,96px) 6vw;background:#e6e4de url(studio/desk.webp) center/cover;color:var(--ink2);overflow:clip}
+.atelier{--ink2:#10262b;--paper2:#f7f5ee;--edge:#cbc5b7;--teal2:#23656a;padding:clamp(50px,6vw,96px) 6vw;background:#e6e4de var(--mw-desk) center/cover;color:var(--ink2);overflow:clip}
 .atelier.collection,.atelier.interior-ai,.atelier.interior-vray{border-top:1px solid #172d301c;background-color:#e0dfd9;background-blend-mode:soft-light}
 .atelier .section-head{margin-bottom:clamp(30px,4vw,65px);color:inherit}
 .atelier .section-head .section-desc{color:#475854}.atelier .section-head .kicker{color:#2a6166!important}
@@ -45,7 +45,7 @@ body .atelier.empty-room,body.vault-interior .gate-interior.unlocked.empty-room,
 .samples span{flex:1;aspect-ratio:1.28;position:relative;box-shadow:inset 1px 1px #ffffff55,0 3px #0003,3px 6px 7px #0c181832;transition:transform .4s}
 .samples small{display:none}.samples .oak{background-image:repeating-linear-gradient(88deg,#35170030 0 1px,transparent 2px 5px,#fff1 6px 8px)}
 .samples .metal{background-image:linear-gradient(115deg,#0003,transparent,#fff7,#0002)}
-.samples .mineral{background-image:linear-gradient(125deg,transparent 37%,#fff6 38%,transparent 40%,#33251829 42%,transparent 45%),url(studio/desk.webp);background-blend-mode:normal,soft-light;background-size:cover}
+.samples .mineral{background-image:linear-gradient(125deg,transparent 37%,#fff6 38%,transparent 40%,#33251829 42%,transparent 45%),var(--mw-desk);background-blend-mode:normal,soft-light;background-size:cover}
 .samples .cloth,.linen .leaf,.edition[data-paper=linen] .binding{background-image:repeating-linear-gradient(#fff2 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#0001 0 1px,transparent 1px 2px)}
 .board.principal .binding{display:grid;grid-template-columns:3fr 1fr;padding:3%;gap:0 4%}
 .board.principal .leaf{aspect-ratio:1.68}.board.principal .samples{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:52px 18px;padding:0 0 28px}
@@ -111,8 +111,8 @@ body .atelier.empty-room,body.vault-interior .gate-interior.unlocked.empty-room,
 @media(min-width:801px){.portal .door-scene,.film-portal .camera-scene{margin-top:228px}.portal-copy.reveal.in{top:52px}}
 @media(prefers-reduced-motion:reduce){.portal-flash.go{animation:none!important;opacity:0!important}.atelier .binding,.atelier .leaf{transition:none!important}}
 /* V03 — tabletop and book construction */
-#exterior,#aiExterior,.atelier.gate-interior{background:#ded2bf url(studio/travertine.webp) center/cover;color:#191e20}
-#exterior[data-stone=cool]{background-image:url(studio/desk.webp)}
+#exterior,#aiExterior,.atelier.gate-interior{background:#ded2bf var(--mw-travertine) center/cover;color:#191e20}
+#exterior[data-stone=cool]{background-image:var(--mw-desk)}
 #exterior{position:relative;isolation:isolate;padding:3.7vw 0 0;overflow:clip}
 #exterior>.wrap,#exterior #vrayExterior{position:relative;z-index:2}
 #exterior>.wrap>.section-head,#exterior #vrayExterior .section-head{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
@@ -326,3 +326,4 @@ body .atelier.empty-room,body.vault-interior .gate-interior.unlocked.empty-room,
 #exterior .prop-pen{right:10%}
 }
 @media(prefers-reduced-motion:reduce){.edition.book .binding .leaf,.atelier *{transition:none!important;animation:none!important}}
+@media(min-width:0px){:root{--mw-desk:url(studio/desk.webp);--mw-travertine:url(studio/travertine.webp);}}@media(min-width:1100px){:root{--mw-desk:url(studio/desk-3840.webp);--mw-travertine:url(studio/travertine-3840.webp);}}@media(min-width:2560px){:root{--mw-desk:url(studio/desk-7680.webp);--mw-travertine:url(studio/travertine-7680.webp);}}@media(min-width:1500px) and (min-resolution:2dppx){:root{--mw-desk:url(studio/desk-7680.webp);--mw-travertine:url(studio/travertine-7680.webp)}}

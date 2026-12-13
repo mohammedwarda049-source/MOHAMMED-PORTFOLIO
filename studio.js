@@ -15,7 +15,7 @@ function buildStudio(items){
  function image(p,second=false,big=false){
    const im=node('img','print'),i=second?p.alt:p.cover;
    im.loading='lazy';im.decoding='async';im.alt=second?'':p.title;
-   const base='studio/'+p.id+'-',w=['IN1','V1','M1','F1'].includes(p.id)?1200:820;
+   const base='studio/'+p.id+'-',w=['IN1','V1','M1','F1','F6'].includes(p.id)?1200:820;
    const src=p.images[i]||p.images[0];
    im.onerror=()=>{im.onerror=null;im.removeAttribute('srcset');im.src=src};
    if(p.thumb!=null&&second&&!p.customDetail){im.src=base+'detail.webp'}
@@ -51,7 +51,7 @@ function buildStudio(items){
    const mark=node('span','folio',code),heading=node('div','legend');
    const name=node('strong','',p.title),subtitle=node('small','',p.meta+year);
    heading.append(name,subtitle);if(!film&&!board&&!sig&&!p.title.includes(String(code)))subtitle.textContent=code+'   ·   '+subtitle.textContent;
-   if(film&&/^F[1-5]$/.test(p.id)&&!p.renamed){name.dataset.i18n='film'+p.id.slice(1)+'Title';subtitle.dataset.i18n='film'+p.id.slice(1)+'Tag'}
+   if(film&&/^F[1-6]$/.test(p.id)&&!p.renamed){name.dataset.i18n='film'+p.id.slice(1)+'Title';subtitle.dataset.i18n='film'+p.id.slice(1)+'Tag'}
    if(film&&p.description)heading.append(node('span','film-note',p.description));
    if(p.id==='IN1'&&!p.renamed)name.dataset.i18n='in1Hero';
    caption.append(mark,heading,node('span','turn',film?'▶':'↗'));
@@ -59,7 +59,7 @@ function buildStudio(items){
      face.append(image(p,false,true));
      if(sig&&p.images.length>1)face.append(image(p,true));
      body.append(face,caption);
-     if(film){const strip=node('div','contact');for(let j=1;j<=3;j++){let f=image(p);f.alt='';if(/^F[1-5]$/.test(p.id)&&p.video.includes('assets/videos/')){f.removeAttribute('srcset');f.src='studio/'+p.id+'-still'+j+'.webp'}strip.append(f)};body.append(strip)}
+     if(film){const strip=node('div','contact');for(let j=1;j<=3;j++){let f=image(p);f.alt='';if(/^F[1-6]$/.test(p.id)&&p.video.includes('assets/videos/')){f.removeAttribute('srcset');f.src='studio/'+p.id+'-still'+j+'.webp'}strip.append(f)};body.append(strip)}
    }else if(board){
      face.append(image(p,false,big));body.append(face,samples(p),caption);
    }else{
