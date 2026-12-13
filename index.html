@@ -1620,24 +1620,52 @@ function closeStudio(){studioViewer.classList.remove('open');studioViewer.setAtt
 studioClose.addEventListener('click',closeStudio);studioViewer.addEventListener('click',e=>{if(e.target===studioViewer)closeStudio()});
 studioPrev.addEventListener('click',()=>{studioIndex=(studioIndex-1+studioSources.length)%studioSources.length;showStudioImage()});
 studioNext.addEventListener('click',()=>{studioIndex=(studioIndex+1)%studioSources.length;showStudioImage()});
-document.addEventListener('keydown',e=>{if(!studioViewer.classList.contains('open'))return;if(e.key==='Escape')closeStudio();if(e.key==='ArrowLeft')studioPrev.click();if(e.key==='ArrowRight')studioNext.click()});
+document.addEventListener('keydown',e=>{if(!studioViewer.classList.contains('open'))return;if(e.key==='Escape'){e.stopImmediatePropagation();closeStudio()}if(e.key==='ArrowLeft')studioPrev.click();if(e.key==='ArrowRight')studioNext.click()});
 gallery.addEventListener('click',e=>{const im=e.target.closest('img');if(!im)return;if(e.target.closest('.macro-card'))return;e.stopPropagation();openStudio(im.src)});
 function openProject(key){const p=projects[key];if(!p)return;gt.textContent=p.title;gallery.innerHTML='';for(let i=1;i<=p.count;i++){const n=p.pad?String(i).padStart(2,'0'):i;const src=p.names?p.path+p.names[i-1]:p.path+n+'.jpg';if(i===1&&projectExperience[key]){gallery.appendChild(buildMaterialStudy(key,src,p.title+' '+i));continue}const im=document.createElement('img');im.loading="lazy";im.src=src;im.alt=p.title+' '+i;if(i===1&&p.count>3)im.classList.add('wide');gallery.appendChild(im)}gm.classList.add('open');gm.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'} document.querySelectorAll('[data-project]').forEach(el=>el.addEventListener('click',()=>openProject(el.dataset.project)));
 
 
-let returning;
+let returning,pending,originY=0;
+const canMove=c=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&c.dataset.motion!=='off'&&typeof c.animate==='function';
+function portalZoom(card,out=false){
+ const im=card.querySelector('.book .verso img,.board .leaf img,.spread .leaf img');
+ if(!im||!im.naturalWidth||!canMove(card))return null;
+ const r=im.getBoundingClientRect();if(!r.width||r.top>=innerHeight||r.bottom<0)return null;
+ const ghost=document.createElement('img');ghost.className='studio-flight';ghost.src=im.currentSrc||im.src;ghost.alt='';
+ const w=Math.min(innerWidth*.96,1140),h=Math.min(innerHeight*.8,w*im.naturalHeight/im.naturalWidth);
+ document.body.append(ghost);
+ const seq=[{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:1},{left:(innerWidth-w)/2+'px',top:(innerHeight-h)/2+'px',width:w+'px',height:h+'px',opacity:1}];
+ const anim=ghost.animate(out?seq.reverse():seq,{duration:out?290:500,easing:'cubic-bezier(.3,.1,.16,1)',fill:'both'});
+ anim.finished.then(()=>ghost.remove(),()=>ghost.remove());return anim;
+}
+function returnToBook(card){
+ if(Math.abs(scrollY-originY)>2)window.scrollTo({top:originY,behavior:'instant'});
+ try{portalZoom(card,true)}catch{}
+}
 document.querySelectorAll('.edition').forEach(card=>{
  card.addEventListener('keydown',e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();card.click()}});
  card.addEventListener('click',e=>{
    if(e.target.closest('.material-toggle,.material-panel'))return;
-   returning=card;
-   if(!card.dataset.caseProject||card.classList.contains('opening'))return;
-   const launch=()=>{openProject(card.dataset.caseProject);gm.scrollTop=0;gm.querySelector('[data-close]').focus({preventScroll:true});card.classList.remove('opening')};
-   if(reduced||card.dataset.motion==='off')return launch();
-   card.classList.add('opening');setTimeout(launch,card.classList.contains('book')?300:195);
+   if(pending){pending();return}
+   returning=card;originY=scrollY;
+   if(!card.dataset.caseProject)return;
+   let timer,flight,done=false;
+   const launch=()=>{
+     if(done)return;done=true;clearTimeout(timer);pending=null;
+     flight?.cancel();card.classList.remove('opening');
+     openProject(card.dataset.caseProject);gm.querySelector('.modal-inner').scrollTop=0;
+     gm.querySelector('[data-close]').focus({preventScroll:true});
+   };
+   if(!canMove(card)||card.classList.contains('exhibit'))return launch();
+   pending=launch;
+   function zoom(){
+     try{flight=portalZoom(card);if(!flight)return launch();timer=setTimeout(launch,575);flight.finished.then(launch,launch)}catch{launch()}
+   }
+   if(card.classList.contains('book')){card.classList.add('opening');timer=setTimeout(zoom,innerWidth<=740?420:790)}
+   else zoom();
  });
 });
-
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)pending()});
 // Locked architectural portals: Interior and Films are revealed only through their branded icons.
 const interiorSections=[...document.querySelectorAll('.gate-interior')];
 const filmSections=[...document.querySelectorAll('.gate-films')];
@@ -1748,12 +1776,15 @@ document.querySelectorAll('.nav a[href^="#"],.mobile-jump a').forEach(link=>link
 
 // Film player
 const vm=document.getElementById('videoModal'),vp=document.getElementById('videoPlayer'),vt=document.getElementById('videoTitle');document.querySelectorAll('[data-video]').forEach(el=>el.addEventListener('click',()=>{vt.textContent=el.dataset.videoTitle||'Film';vp.muted=true;vp.src=el.dataset.video;vm.classList.add('open');vm.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';vp.play().catch(()=>{})}));
-function closeModal(id){if(returning){returning.focus({preventScroll:true});returning=null}const m=document.getElementById(id);m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';if(id==='videoModal'){vp.pause();vp.removeAttribute('src');vp.load()}}
+function closeModal(id){if(returning){const target=returning;returning=null;if(id==='galleryModal')returnToBook(target);target.focus({preventScroll:true})}const m=document.getElementById(id);m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';if(id==='videoModal'){vp.pause();vp.removeAttribute('src');vp.load()}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));[gm,vm].forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));addEventListener('keydown',e=>{if(e.key==='Escape'){if(gm.classList.contains('open'))closeModal('galleryModal');if(vm.classList.contains('open'))closeModal('videoModal')}});
 
 const tr={en:{brandMini:'Arch Mohammed Warda',navExterior:'Exterior',navInterior:'Interior',navFilms:'AI Films',navContact:'Contact',eyebrow:'Architectural Visualization Portfolio · 2026',rotateHint:'Drag the logo to rotate 360°',heroTitle:'Architecture, atmosphere<br>and motion.',heroDesc:'A cinematic portfolio connecting exterior visualization, interior design and AI architectural films in one interactive experience.',exploreBtn:'Explore the portfolio ↓',contactBtn:'Contact',heroFoot1:'Dubai / UAE',heroFoot2:'V-Ray · AI · Motion',heroFoot3:'Scroll to explore',extKicker:'01 · Exterior / Featured',extTitle:'Villa 01',extDesc:'The flagship exterior project is presented as a complete visual story, from the entrance and landscape to the rear courtyard and aerial view.',signatureVilla:'Signature Villa',signatureSub:'V-Ray Exterior Visualization · Featured Case Study',frames13:'13 selected frames',viewStory:'View full Villa 01 story →',vrayExtKicker:'02 · Exterior / V-Ray',vrayExtTitle:'Rendered with control.',vrayExtDesc:'A controlled set of exterior projects developed with V-Ray, each presented through three defining views.',aiExtKicker:'03 · Exterior / AI',aiExtTitle:'New visual workflows.',aiExtDesc:'AI-assisted exterior visualization is kept as a distinct collection while preserving the same studio identity.',doorKicker:'Transition 01 · Exterior → Interior',doorTitle:'Enter through the architecture.',doorDesc:'Open the branded door to move from the exterior world into the interior collection.',doorEnter:'Open door · Enter Interior',inFeaturedKicker:'04 · Interior / Featured',inFeaturedTitle:'Main Living Space',inFeaturedDesc:'IN1 is the primary interior project, presented as a continuous study of light, furniture, material texture and spatial atmosphere.',in1Hero:'Warm Minimal Living',in1StoryTitle:'A calm material story.',in1StoryDesc:'Soft neutral upholstery, warm timber, controlled linear lighting and sculptural furniture are revealed progressively as the visitor scrolls.',viewInteriorStory:'View all IN1 frames →',inVrayKicker:'05 · Interior / V-Ray',inVrayTitle:'Rooms with distinct character.',inVrayDesc:'Bedroom, bathroom, kitchen and bedroom-study projects presented as focused interior case studies.',in2Name:'Bedroom Suite',in3Name:'Statement Bathroom',in4Name:'Classic Kitchen',in5Name:'Bedroom & Study',inAiKicker:'06 · Interior / AI',inAiTitle:'AI-driven interior concepts.',inAiDesc:'Commercial and residential interior concepts extend the portfolio into AI-assisted spatial storytelling.',inAi1Name:'Fashion Boutique',inAi2Name:'Double-Height Residence',filmPortalKicker:'Transition 02 · Still Image → Motion',filmPortalTitle:'Enter AI Motion.',filmPortalDesc:'Activate the branded camera to move from still visualization into architectural films.',cameraEnter:'Activate Camera · Enter Films',filmsKicker:'07 · AI Architectural Films',filmsTitle:'Projects in motion.',filmsDesc:'Exterior, interior, transformation and construction stories produced as cinematic AI-driven architectural films.',film1Title:'Exterior Villa Reveal',film1Tag:'Exterior · AI Architectural Film',film2Title:'Exterior Journey',film2Tag:'Aerial → Villa · AI Film',film3Title:'Commercial Interior Film',film3Tag:'Interior · Retail / Product Story',film4Title:'AI Interior Transformation',film4Tag:'Raw Space → Final Interior',film5Title:'Construction & Brand Finale',film5Tag:'Vertical Film · Build / Reveal / Brand',portraitNote:'Professional closing portrait · grey suit, white shirt and teal tie',aboutKicker:'Arch Mohammed Warda',aboutTitle:'Let’s create the next space.',aboutDesc:'Exterior visualization, interior design and cinematic AI motion brought together as one architectural portfolio experience.',uae:'UAE',syria:'Syria',footerLeft:'© 2026 Arch Mohammed Warda',footerRight:'Architecture · Visualization · AI Motion'},
 ar:{brandMini:'محمد وردة',navExterior:'الخارجي',navInterior:'الداخلي',navFilms:'أفلام AI',navContact:'التواصل',eyebrow:'بورتفوليو التصور المعماري · 2026',rotateHint:'اسحب الشعار لتدويره 360°',heroTitle:'عمارة، أجواء<br>وحركة.',heroDesc:'بورتفوليو سينمائي يربط التصور الخارجي والتصميم الداخلي وأفلام العمارة بالذكاء الاصطناعي ضمن تجربة تفاعلية واحدة.',exploreBtn:'استكشف البورتفوليو ↓',contactBtn:'تواصل',heroFoot1:'دبي / الإمارات',heroFoot2:'V-Ray · AI · Motion',heroFoot3:'مرر للاستكشاف',extKicker:'01 · الإكستريور / المشروع الرئيسي',extTitle:'الفيلا 01',extDesc:'يُعرض مشروع الإكستريور الرئيسي كقصة بصرية كاملة من المدخل واللاندسكيب إلى الفناء الخلفي واللقطة العلوية.',signatureVilla:'الفيلا المميزة',signatureSub:'تصور خارجي V-Ray · دراسة حالة رئيسية',frames13:'13 لقطة مختارة',viewStory:'عرض القصة الكاملة للفيلا 01 ←',vrayExtKicker:'02 · الإكستريور / V-Ray',vrayExtTitle:'رندر مضبوط ودقيق.',vrayExtDesc:'مجموعة من مشاريع الإكستريور المطورة بـV-Ray، يعرض كل مشروع من خلال ثلاث زوايا أساسية.',aiExtKicker:'03 · الإكستريور / AI',aiExtTitle:'مسارات بصرية جديدة.',aiExtDesc:'مجموعة AI مستقلة بصرياً مع الحفاظ على هوية الموقع نفسها.',doorKicker:'الانتقال 01 · من الخارجي إلى الداخلي',doorTitle:'ادخل عبر العمارة.',doorDesc:'افتح الباب الذي يحمل الشعار للانتقال من عالم الإكستريور إلى مجموعة التصميم الداخلي.',doorEnter:'افتح الباب · ادخل إلى الداخلي',inFeaturedKicker:'04 · الداخلي / المشروع الرئيسي',inFeaturedTitle:'فراغ المعيشة الرئيسي',inFeaturedDesc:'IN1 هو مشروع الإنتيريور الرئيسي ويُعرض كتسلسل يركز على الإضاءة والأثاث والخامات والأجواء.',in1Hero:'معيشة مودرن هادئة',in1StoryTitle:'قصة خامات هادئة.',in1StoryDesc:'أقمشة فاتحة، خشب دافئ، إنارة خطية مضبوطة وأثاث نحتي تظهر تدريجياً مع حركة السكرول.',viewInteriorStory:'عرض جميع لقطات IN1 ←',inVrayKicker:'05 · الداخلي / V-Ray',inVrayTitle:'فراغات بطابع مختلف.',inVrayDesc:'غرف نوم وحمام ومطبخ وفراغ نوم مع مكتب كدراسات داخلية مركزة.',in2Name:'جناح نوم',in3Name:'حمام مميز',in4Name:'مطبخ كلاسيكي',in5Name:'غرفة نوم ومكتب',inAiKicker:'06 · الداخلي / AI',inAiTitle:'تصميمات داخلية مدعومة بالـAI.',inAiDesc:'مشاريع تجارية وسكنية توسع البورتفوليو إلى سرد فراغي مدعوم بالذكاء الاصطناعي.',inAi1Name:'بوتيك أزياء',inAi2Name:'فيلا بفراغ مزدوج الارتفاع',filmPortalKicker:'الانتقال 02 · من الصورة إلى الحركة',filmPortalTitle:'ادخل إلى عالم AI Motion.',filmPortalDesc:'فعّل الكاميرا التي تحمل الشعار للانتقال من التصورات الثابتة إلى الأفلام المعمارية.',cameraEnter:'فعّل الكاميرا · ادخل إلى الأفلام',filmsKicker:'07 · أفلام العمارة بالذكاء الاصطناعي',filmsTitle:'المشاريع تتحرك.',filmsDesc:'أفلام خارجية وداخلية وتحولات وبناء مقدمة بأسلوب سينمائي مدعوم بالذكاء الاصطناعي.',film1Title:'كشف الفيلا الخارجية',film1Tag:'إكستريور · فيلم معماري AI',film2Title:'رحلة خارجية',film2Tag:'لقطة جوية → الفيلا · AI',film3Title:'فيلم داخلي تجاري',film3Tag:'إنتيريور · متجر / منتج',film4Title:'تحول داخلي بالذكاء الاصطناعي',film4Tag:'فراغ أولي → تصميم نهائي',film5Title:'البناء والنهاية بالهوية',film5Tag:'فيديو عمودي · بناء / كشف / شعار',portraitNote:'الصورة الختامية الرسمية · بدلة رمادية وقميص أبيض وربطة بلون الشعار',aboutKicker:'المهندس محمد وردة',aboutTitle:'لنصنع الفراغ القادم.',aboutDesc:'تصور خارجي وتصميم داخلي وحركة سينمائية بالذكاء الاصطناعي ضمن تجربة بورتفوليو معمارية واحدة.',uae:'الإمارات',syria:'سوريا',footerLeft:'© 2026 محمد وردة',footerRight:'عمارة · تصور · AI Motion'}};
-function setLang(lang){const d=tr[lang]||tr.en;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(d[k]!=null)el.innerHTML=d[k]});document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang))}document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));setLang('en');
+function setLang(lang){const line=document.querySelector('.studio-line');if(line){
+ line.firstChild.textContent=lang==='ar'?'MW  /  العمارة السكنية':'MW  /  RESIDENTIAL ARCHITECTURE';
+ line.children[1].textContent=lang==='ar'?'استوديو المعماري':"The Architect’s Studio";
+ }const d=tr[lang]||tr.en;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(d[k]!=null)el.innerHTML=d[k]});document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang))}document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));setLang('en');
 })();
 </script>
 <script>document.querySelector('[data-hero-mosque]').addEventListener('click',()=>{const card=document.querySelector('[data-case-project="M1"]');if(card){card.scrollIntoView({block:'center'});card.click()}});</script><script>

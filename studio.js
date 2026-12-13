@@ -28,7 +28,7 @@ function buildStudio(items){
  function samples(p){
    const tray=node('div','samples');
    for(const [name,c] of p.materials.slice(0,4)){
-     const type=/oak|wood|walnut|timber|veneer/i.test(name)?'oak':/brass|metal|gold|alumin/i.test(name)?'metal':/fabric|uphol|textile|linen/i.test(name)?'cloth':/marble|stone|travertine/i.test(name)?'mineral':'plain';
+     const type=/oak|wood|walnut|timber|veneer/i.test(name)?'oak':/brass|metal|gold|alumin/i.test(name)?'metal':/fabric|uphol|textile|linen|boucl|velvet/i.test(name)?'cloth':/marble|stone|travertine/i.test(name)?'mineral':'plain';
      const a=node('span',type);a.style.backgroundColor=c;a.title=name;a.append(node('small','',name));tray.append(a)
    }
    return tray
@@ -50,7 +50,7 @@ function buildStudio(items){
    const body=node('div','binding'),face=node('div','leaf'),caption=node('div','imprint');
    const mark=node('span','folio',code),heading=node('div','legend');
    const name=node('strong','',p.title),subtitle=node('small','',p.meta+year);
-   heading.append(name,subtitle);
+   heading.append(name,subtitle);if(!film&&!board&&!sig&&!p.title.includes(String(code)))subtitle.textContent=code+'   ·   '+subtitle.textContent;
    if(film&&/^F[1-5]$/.test(p.id)&&!p.renamed){name.dataset.i18n='film'+p.id.slice(1)+'Title';subtitle.dataset.i18n='film'+p.id.slice(1)+'Tag'}
    if(film&&p.description)heading.append(node('span','film-note',p.description));
    if(p.id==='IN1'&&!p.renamed)name.dataset.i18n='in1Hero';
@@ -63,10 +63,36 @@ function buildStudio(items){
    }else if(board){
      face.append(image(p,false,big));body.append(face,samples(p),caption);
    }else{
-     const inside=node('div','verso');inside.append(image(p,true),node('small','',p.id==='V1'&&p.alt===5?'COURTYARD   /   06':'MW   /   '+code));
+     const inside=node('div','verso');inside.append(big?image(p,true):node('img','print'),node('small','',p.id==='V1'&&p.alt===5?'COURTYARD   /   06':'MW   /   '+code));
      face.append(image(p,false,big),caption);body.append(inside,face);
    }
-   card.append(body);if(big&&p.tools!==false&&!film&&!board)card.append(node('i','pencil'),node('i','scale-rule'));
+   card.append(body);
+   if(!film&&!sig&&!board){
+     card.dataset.finish=p.finish||(['ink','ivory','charcoal','teal'][host.children.length%4]);
+     card.style.setProperty('--depth',({slim:'4%',standard:'6.6%',heavy:'8%'})[p.depth]||'6.6%');
+     const mark=node('img','stamp');mark.src='studio/mark.webp';mark.alt='';mark.loading='lazy';
+     const edge=node('i','paper-edge'),back=node('i','back-board'),spine=node('i','bound-spine');
+     body.prepend(back,edge,spine);face.append(mark);
+     if(big){
+       const verso=body.querySelector('.verso');
+       verso.prepend(caption);
+       verso.append(mark,node('i','ribbon'));
+       for(const page of [face,verso])page.append(node('i','curl'));
+       if(p.tools!==false){
+          const desk=document.getElementById('exterior');
+          for(const n of ['plant','model','compass','pen','ruler','rolls']){
+            const o=node('img','prop prop-'+n);o.src='studio/'+n+'.webp';o.loading='lazy';o.alt='';desk.append(o);
+          }
+          desk.append(node('i','tracing'));
+       }
+       document.getElementById('exterior').dataset.stone=p.stone||'sun';
+     }else{
+       face.append(node('i','hinge'),node('i','gloss'));
+       const inside=body.querySelector('.verso');
+       const opening=inside.querySelector('img');opening.loading='lazy';opening.decoding='async';opening.alt='';opening.removeAttribute('srcset');opening.src=p.thumb===0&&!p.cover?face.querySelector('img').src:(p.alt===0&&!p.customDetail&&p.thumb!=null?'studio/'+p.id+'-detail.webp':p.images[0]);opening.onerror=()=>{opening.onerror=null;opening.src=p.images[0]};
+       inside.append(node('i','curl'));
+     }
+   }
    host.append(card);
    if(big&&!film){
      const h=host.parentNode.querySelector('h2'),desc=host.parentNode.querySelector('.section-desc');
@@ -79,5 +105,15 @@ function buildStudio(items){
  }
  if(!meta.M1)document.querySelector('[data-hero-mosque]').hidden=true;
  if(!featured('outside'))document.getElementById('exterior').classList.remove('empty-room');
+ const desk=$('#exterior'),shelf=$('#vrayExterior');
+ if(desk.querySelector('.spread')){
+   desk.append(shelf);
+   const label=node('div','studio-line');
+   label.append(node('span','','MW  /  RESIDENTIAL ARCHITECTURE'),node('strong','',"The Architect’s Studio"),node('span','','01    —    V-RAY'));
+   desk.prepend(label);
+ }
+ const enter=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('landed');enter.unobserve(e.target)}},{rootMargin:'0px 0px 4% 0px'});
+ for(const rack of Object.values(groups))Array.from(rack.children).forEach((c,i)=>{if(c.matches('.book,.spread,.board')){
+ c.style.setProperty('--stagger',(i%3)*75+'ms');c.classList.add('arrive');enter.observe(c)}});
  return {meta,projects,points};
 }
