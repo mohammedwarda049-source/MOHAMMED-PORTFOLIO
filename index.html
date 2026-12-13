@@ -1916,5 +1916,37 @@ function setLang(lang){const line=document.querySelector('.studio-line');if(line
  Promise.all([...box.querySelectorAll('img')].map(i=>i.decode())).then(()=>{ready=true;sync()}).catch(()=>draw(0));
 })();
 </script>
+<script id="mw-electric-touch">
+(()=>{
+let start;
+const listen=(name,fn)=>window.addEventListener(name,fn,{capture:true,passive:true});
+listen('pointerdown',e=>{start=e.isPrimary&&e.button===0?e:null});
+const moved=e=>start&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)>9;
+listen('pointermove',e=>{if(moved(e))start=null});
+for(const type of ['scroll','pointercancel','blur','dragstart','contextmenu'])listen(type,()=>start=null);
+listen('pointerup',e=>{
+const s=start,skip=moved(e);start=null;
+if(!s||skip||e.pointerId!==s.pointerId||e.timeStamp-s.timeStamp>500||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const c=document.createElement('canvas'),d=Math.min(devicePixelRatio,3);
+c.width=c.height=112*d;c.ariaHidden='true';c.className='mw-pulse';
+c.style.cssText='position:fixed;pointer-events:none;width:112px;height:112px;z-index:2147483647;left:'+(e.clientX-56)+'px;top:'+(e.clientY-56)+'px';
+(document.querySelector('dialog[open]')?.contains(s.target)?s.target.closest('dialog'):document.body).append(c);
+const g=c.getContext('2d');g.scale(d,d);g.translate(56,56);
+const rnd=Math.random,angle=rnd()*6.28;
+g.lineJoin='round';g.shadowBlur=4*d;g.shadowColor='#00bdd5';
+g.beginPath();
+for(let i=0;i<6;i++){
+g.save();g.rotate(angle+i*1.047+rnd()*.38);let r=25+rnd()*22;
+g.moveTo(2,0);for(let j=1;j<=7;j++){let x=r*j/7,y=(rnd()-.5)*7;g.lineTo(x,y);if(j===4&&i%2===0){g.lineTo(x+3,y+6);g.lineTo(x+10,y+9);g.moveTo(x,y)}}
+g.restore()}
+for(const [color,width] of [['#087689',2],['#b5faff',.85]]){g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+g.beginPath();g.arc(0,0,4,0,7);g.fillStyle='white';g.fill();
+if(s.pointerType==='touch'){g.beginPath();g.arc(0,0,32,0,7);g.strokeStyle='#41d8ed99';g.stroke()}
+const anim=c.animate([{transform:'scale(.23)',opacity:.95},{transform:'scale(.88)',opacity:.83,offset:.32},{transform:'scale(1.1)',opacity:0}],320);
+anim.onfinish=anim.oncancel=()=>c.remove();
+s.target.closest('button,a,[role=button]')?.animate([{boxShadow:'0 0 0 1px #50dcedaa,0 0 14px #0789a577'},{boxShadow:'0 0 0 1px transparent,0 0 18px transparent'}],300)
+})
+})();
+</script>
 </body>
 </html>
